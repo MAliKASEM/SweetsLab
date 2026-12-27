@@ -27,7 +27,7 @@ def copy_static():
     shutil.copytree(src_static, dst_static)
     print("✓ Copied static assets to dist/static")
 
-def fix_paths_for_gh_pages(html_content, is_subfolder=False):
+def fix_paths_for_gh_pages(html_content, is_subfolder=False, home='index.html'):
     """
     Adjust paths to relative for GitHub Pages compatibility:
     - /static/ -> static/ (or ../static/ if in subfolder)
@@ -48,7 +48,7 @@ def fix_paths_for_gh_pages(html_content, is_subfolder=False):
     html_content = html_content.replace('/set-lang/en', f'{prefix}index.html')
     
     # Replace root links
-    html_content = re.sub(r'href="/"', f'href="{prefix}index.html"', html_content)
+    html_content = re.sub(r'href="/"', f'href="{prefix}{home}"', html_content)
     html_content = re.sub(r'href="/admin"', f'href="{prefix}login.html"', html_content)
     html_content = re.sub(r'href="/admin/login"', f'href="{prefix}login.html"', html_content)
     html_content = re.sub(r'href="/admin/logout"', f'href="{prefix}index.html"', html_content)
@@ -72,17 +72,10 @@ def build_pages():
     with client.session_transaction() as sess:
         sess['lang'] = 'ar'
     res_ar = client.get('/')
-    html_ar = fix_paths_for_gh_pages(res_ar.get_data(as_text=True))
+    html_ar = fix_paths_for_gh_pages(res_ar.get_data(as_text=True), home='ar.html')
     with open(os.path.join(DIST_DIR, 'ar.html'), 'w', encoding='utf-8') as f:
         f.write(html_ar)
     print("✓ Rendered dist/ar.html (Arabic)")
-
-    # 3. Login Page (login.html)
-    res_login = client.get('/admin/login')
-    html_login = fix_paths_for_gh_pages(res_login.get_data(as_text=True))
-    with open(os.path.join(DIST_DIR, 'login.html'), 'w', encoding='utf-8') as f:
-        f.write(html_login)
-    print("✓ Rendered dist/login.html")
 
     # 4. Create .nojekyll to prevent GitHub Pages from ignoring files starting with _
     with open(os.path.join(DIST_DIR, '.nojekyll'), 'w', encoding='utf-8') as f:

@@ -1,4 +1,5 @@
 import os
+import secrets
 import sqlite3
 from functools import wraps
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session
@@ -6,15 +7,11 @@ from werkzeug.utils import secure_filename
 from PIL import Image
 
 app = Flask(__name__)
-app.secret_key = 'sweets_lab_secret_key_2026'
+app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
 
-# ╔══════════════════════════════════════════════════════════════════╗
-# ║              ADMIN CREDENTIALS — CHANGE THESE HERE              ║
-# ║   To update: edit ADMIN_USERNAME and ADMIN_PASSWORD below,      ║
-# ║   then restart the server (Ctrl+C then run app.py again).       ║
-# ╚══════════════════════════════════════════════════════════════════╝
-ADMIN_USERNAME = 'admin'
-ADMIN_PASSWORD = 'sweetlab2026'
+# Admin credentials come from environment variables (never commit them).
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')  # login stays disabled if unset
 
 # ── Language context processor ──────────────────────────────────────
 @app.context_processor
