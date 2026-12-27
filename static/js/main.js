@@ -62,12 +62,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // Add fade transition
             const fadeOut = (el) => {
                 el.style.opacity = '0';
-                setTimeout(() => {
+                el.hideTimer = setTimeout(() => {
                     el.style.display = 'none';
                 }, 300);
             };
             
             const fadeIn = (el) => {
+                clearTimeout(el.hideTimer);
                 el.style.display = 'block';
                 setTimeout(() => {
                     el.style.opacity = '1';
